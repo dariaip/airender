@@ -484,5 +484,74 @@
   </div>
 </footer>
 
+<script>
+  // Ждём загрузки DOM
+  document.addEventListener('DOMContentLoaded', function () {
+
+    // 1. Клик по любой CTA-кнопке (Попробовать бесплатно, Оформить Pro и т.д.)
+    //    Считаем это «мягкой» конверсией — интерес к продукту.
+    var ctaButtons = document.querySelectorAll('.btn, .nav-cta, .price-btn');
+    ctaButtons.forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        // Если ссылка ведёт на заглушку #, предотвращаем скролл вверх
+        if (btn.getAttribute('href') === '#') {
+          e.preventDefault();
+        }
+        // Отправляем цель в Метрику
+        if (typeof ym === 'function') {
+          ym(XXXXXXXX, 'reachGoal', 'cta_click');
+        }
+        // Если это кнопка тарифа, отправляем отдельную цель
+        if (btn.classList.contains('price-btn')) {
+          ym(XXXXXXXX, 'reachGoal', 'pricing_click');
+        }
+      });
+    });
+
+    // 2. Отправка формы с email (основная цель)
+    //    Предполагается, что на странице есть <form id="lead-form"> с полем email.
+    //    Если формы пока нет, этот блок можно закомментировать или добавить форму позже.
+    var leadForm = document.getElementById('lead-form');
+    if (leadForm) {
+      leadForm.addEventListener('submit', function (e) {
+        e.preventDefault(); // замените на реальную отправку, если форма рабочая
+
+        // Валидация email (простая)
+        var emailInput = leadForm.querySelector('input[type="email"]');
+        if (!emailInput || !emailInput.value.includes('@')) {
+          return; // не отправляем цель, если email некорректный
+        }
+
+        // Основная цель: лид оставлен
+        if (typeof ym === 'function') {
+          ym(XXXXXXXX, 'reachGoal', 'lead_form_submit');
+        }
+
+        // Показываем сообщение об успехе (для теста)
+        alert('Спасибо! Мы свяжемся с вами.');
+        leadForm.reset();
+      });
+    }
+
+    // 3. Глубина скролла (опционально, но полезно для понимания вовлечённости)
+    var scrolled50 = false;
+    var scrolled90 = false;
+    window.addEventListener('scroll', function () {
+      var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      var progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+
+      if (progress > 50 && !scrolled50) {
+        scrolled50 = true;
+        if (typeof ym === 'function') ym(XXXXXXXX, 'reachGoal', 'scroll_50');
+      }
+      if (progress > 90 && !scrolled90) {
+        scrolled90 = true;
+        if (typeof ym === 'function') ym(XXXXXXXX, 'reachGoal', 'scroll_90');
+      }
+    });
+  });
+</script>
+
 </body>
 </html>
